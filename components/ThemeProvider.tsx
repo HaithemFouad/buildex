@@ -22,15 +22,10 @@ const ThemeContext = createContext<ThemeContextValue | null>(null);
 const THEME_KEY = "buildx_theme";
 const THEME_EVENT = "buildx-theme-change";
 
-function getSystemTheme(): Theme {
-  if (typeof window === "undefined") return "light";
-  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-}
-
 function getSnapshot(): Theme {
   const saved = window.localStorage.getItem(THEME_KEY);
   if (saved === "dark" || saved === "light") return saved;
-  return getSystemTheme();
+  return "light";
 }
 
 function getServerSnapshot(): Theme {
@@ -38,12 +33,9 @@ function getServerSnapshot(): Theme {
 }
 
 function subscribe(callback: () => void) {
-  const media = window.matchMedia("(prefers-color-scheme: dark)");
-  media.addEventListener("change", callback);
   window.addEventListener("storage", callback);
   window.addEventListener(THEME_EVENT, callback);
   return () => {
-    media.removeEventListener("change", callback);
     window.removeEventListener("storage", callback);
     window.removeEventListener(THEME_EVENT, callback);
   };
